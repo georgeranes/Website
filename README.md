@@ -47,11 +47,25 @@ Everything you'll change is in `index.html`. Search for `EDIT:` to find the spot
    - When two forms are both right, write them in one card with a full-width slash: `"hz":"这儿／这里","py":"zhèr / zhèlǐ"`, and list the `toks` for both forms in order. The slash shows in the pinyin too.
    - Optional card fields: `"kind":"sentence"` for phrases; `"kind":"pattern"` together with a `"pattern":"…"` note shows that note on the back of the card.
 
-2. For any character that isn't already in `mandarin/data/chars.js`, add a line in the same format as the existing ones. Characters that are already there are reused automatically, and every multi-character word in the decks is added to its characters' Words tab on its own.
+2. Run the checker. It lists any character that still needs a dictionary entry, and catches mistakes: a tone mark that doesn't match its tone number, a pinyin line that doesn't match the characters, a duplicate card, or a context note that isn't attached to any card.
 
-3. Bump the `?v=` number on the `data/sets.js` and `data/chars.js` script tags in `mandarin/index.html` (and on `mandarin/data/sets.js` in the main `index.html`) so browsers fetch the new deck right away.
+   ```bash
+   powershell -NoProfile -ExecutionPolicy Bypass -File _tools\check.ps1
+   ```
 
-4. Save. The app's home screen and the Mandarin section of the main site both pick up the new totals on their own.
+3. For each character it lists, write one line in the `chars.js` format *without* `"sound"` (meanings, words, example sentences) into a scratch file, and add them all at once. The pronunciation notes are generated from the pinyin, using the same wording as every existing entry. Characters already in the dictionary are reused automatically, and every multi-character word in the decks shows up in its characters' Words tab on its own.
+
+   ```bash
+   powershell -NoProfile -ExecutionPolicy Bypass -File _tools\add-chars.ps1 -New path\to\new-chars.jsonl
+   ```
+
+4. Run the release step, then commit and push. It re-runs the checker and changes nothing if there's a problem; otherwise it stamps fresh `?v=` numbers on the data files (so browsers and the offline app fetch the new data right away) and updates the counts on the main page.
+
+   ```bash
+   powershell -NoProfile -ExecutionPolicy Bypass -File _tools\release.ps1
+   ```
+
+The `_tools` folder isn't published: GitHub Pages skips folders whose names start with `_`.
 
 Tip: the easiest way to produce a new set is to paste your Quizlet list to Claude and ask for it "in the format of mandarin/data/sets.js and chars.js".
 
@@ -68,7 +82,7 @@ Usage notes for a word live in `mandarin/data/context.js`, keyed by the word exa
 },
 ```
 
-If a word in your notes isn't in any deck yet, add it as a new card at the end of the deck it fits, with the next unused `id`. Bump `data/context.js?v=` in `mandarin/index.html` after editing.
+If a word in your notes isn't in any deck yet, add it as a new card at the end of the deck it fits, with the next unused `id`. Notes that apply to several words (like 和 and 跟) are written once at the top of the file and attached to each word. Then run `_tools\release.ps1` as above.
 
 ## Previewing locally
 
